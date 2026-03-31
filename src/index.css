@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Wallet color palette */
+    --wallet-primary: #00D4FF;
+    --wallet-secondary: #22D3EE;
+    --wallet-accent: #C9D1D9;
+    --wallet-card-bg: rgba(17,24,39,0.9);
+    --wallet-light-bg: #0B0F19;
+    
+    /* Derived hover colors */
+    --wallet-primary-hover: #22D3EE;
+    --wallet-secondary-hover: #00D4FF;
+    
+    /* Border radius system */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    /* Neon colors for gradients */
+    --neon-purple: 195 100% 50%;
+    --neon-blue: 200 100% 50%;
+    --neon-cyan: 195 100% 50%;
+    --neon-green: 142 76% 36%;
+
+    --background: 222 47% 7%;
+    --foreground: 210 20% 85%;
+
+    --card: 222 47% 9%;
+    --card-foreground: 210 20% 85%;
+
+    --popover: 222 47% 9%;
+    --popover-foreground: 210 20% 85%;
+
+    --primary: 195 100% 50%;
+    --primary-foreground: 222 47% 7%;
+
+    --secondary: 222 47% 13%;
+    --secondary-foreground: 210 20% 85%;
+
+    --muted: 222 40% 12%;
+    --muted-foreground: 215 15% 50%;
+
+    --accent: 195 100% 50%;
+    --accent-foreground: 222 47% 7%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 40% 16%;
+    --input: 222 40% 16%;
+    --ring: 195 100% 50%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 222 47% 7%;
+    --sidebar-foreground: 210 20% 85%;
+    --sidebar-primary: 195 100% 50%;
+    --sidebar-primary-foreground: 222 47% 7%;
+    --sidebar-accent: 222 47% 13%;
+    --sidebar-accent-foreground: 210 20% 85%;
+    --sidebar-border: 222 40% 16%;
+    --sidebar-ring: 195 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .glass-wallet {
+    background: rgba(237, 232, 245, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(134, 151, 196, 0.3);
+  }
+
+  .glass-wallet-strong {
+    background: rgba(237, 232, 245, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(134, 151, 196, 0.4);
+  }
+
+  .glass {
+    @apply bg-card/60 backdrop-blur-xl border border-border/50;
+  }
+
+  .glass-strong {
+    @apply bg-card/80 backdrop-blur-2xl border border-border/60;
+  }
+
+  .gradient-text-wallet {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #3D52A0, #7091E6, #8697C4);
+  }
+
+  .gradient-bg-wallet {
+    background: linear-gradient(135deg, rgba(61, 82, 160, 0.15), rgba(112, 145, 230, 0.1), rgba(134, 151, 196, 0.05));
+  }
+
+  .gradient-bg-wallet-solid {
+    background: linear-gradient(135deg, #3D52A0, #7091E6, #8697C4);
+  }
+
+  .shadow-wallet {
+    box-shadow: 0 4px 6px -1px rgba(61, 82, 160, 0.1), 0 2px 4px -1px rgba(61, 82, 160, 0.06);
+  }
+
+  .shadow-wallet-lg {
+    box-shadow: 0 10px 15px -3px rgba(61, 82, 160, 0.1), 0 4px 6px -2px rgba(61, 82, 160, 0.05);
+  }
+
+  .neon-glow {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3),
+                0 0 40px rgba(0, 212, 255, 0.15);
+  }
+
+  .neon-glow-cyan {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3),
+                0 0 40px rgba(0, 212, 255, 0.15);
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(var(--neon-purple)), hsl(var(--neon-blue)), hsl(var(--neon-cyan)));
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, hsl(var(--neon-purple)), hsl(var(--neon-blue)), hsl(var(--neon-cyan)));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .gradient-bg {
+    background: linear-gradient(135deg, hsl(var(--neon-purple) / 0.15), hsl(var(--neon-blue) / 0.1), hsl(var(--neon-cyan) / 0.05));
+  }
+
+  .gradient-bg-solid {
+    background: linear-gradient(135deg, hsl(var(--neon-purple)), hsl(var(--neon-blue)), hsl(var(--neon-cyan)));
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
