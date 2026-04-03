@@ -43,8 +43,23 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [otpTimer, setOtpTimer] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Password strength checker
+  const getPasswordStrength = (pwd: string) => {
+    if (!pwd) return { label: "", color: "", width: "0%" };
+    const hasUpper = /[A-Z]/.test(pwd);
+    const hasLower = /[a-z]/.test(pwd);
+    const hasNum = /[0-9]/.test(pwd);
+    const validLen = pwd.length >= 8 && pwd.length <= 10;
+    const score = [hasUpper, hasLower, hasNum, validLen].filter(Boolean).length;
+    if (score <= 1) return { label: "Weak", color: "#f87171", width: "25%" };
+    if (score === 2) return { label: "Fair", color: "#fb923c", width: "50%" };
+    if (score === 3) return { label: "Medium", color: "#facc15", width: "75%" };
+    return { label: "Strong", color: "#4ade80", width: "100%" };
+  };
 
   const startTimer = () => {
     setOtpTimer(40);
@@ -140,6 +155,8 @@ export default function LoginPage() {
   };
 
   const emailLogin = async () => {
+    if (!email || !password) return setError("Email and password are required");
+    if (!email.includes("@")) return setError("Enter a valid email address");
     setLoading(true); setError("");
     try {
       const res = await fetch(`${API_BASE}/api/auth/login`, {
@@ -240,7 +257,7 @@ export default function LoginPage() {
             <p style={{ color: "#6B7280", fontSize: "13px", margin: 0 }}>We'll send a 6-digit OTP to verify</p>
             <div>
               <Label>Mobile Number</Label>
-              <input style={inputStyle} type="tel" placeholder="+91 9876543210" value={mobile} onChange={e => setMobile(e.target.value)}
+              <input style={inputStyle} type="tel" placeholder="Enter your valid mobile number" value={mobile} onChange={e => setMobile(e.target.value)}
                 onFocus={e => (e.target.style.borderColor = "#00D4FF")} onBlur={e => (e.target.style.borderColor = "rgba(0,212,255,0.3)")} />
             </div>
             <button style={btnPrimary} onClick={sendOtp} disabled={loading}>
@@ -329,8 +346,25 @@ export default function LoginPage() {
             </div>
             <div>
               <Label>Password</Label>
-              <input style={inputStyle} type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)}
-                onFocus={e => (e.target.style.borderColor = "#00D4FF")} onBlur={e => (e.target.style.borderColor = "rgba(0,212,255,0.3)")} />
+              <div style={{ position: "relative" }}>
+                <input style={{ ...inputStyle, paddingRight: "44px" }} type={showPassword ? "text" : "password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)}
+                  onFocus={e => (e.target.style.borderColor = "#00D4FF")} onBlur={e => (e.target.style.borderColor = "rgba(0,212,255,0.3)")} />
+                <button onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B7280", cursor: "pointer", fontSize: "12px", fontWeight: "600" }}>
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+              {password && (() => {
+                const s = getPasswordStrength(password);
+                return (
+                  <div style={{ marginTop: "8px" }}>
+                    <div style={{ height: "4px", backgroundColor: "rgba(255,255,255,0.1)", borderRadius: "4px", overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: s.width, backgroundColor: s.color, transition: "width 0.3s", borderRadius: "4px" }} />
+                    </div>
+                    <div style={{ fontSize: "11px", color: s.color, marginTop: "4px" }}>Strength: {s.label}</div>
+                  </div>
+                );
+              })()}
+              <p style={{ color: "#6B7280", fontSize: "11px", marginTop: "6px" }}>Never share your password</p>
             </div>
             <button style={btnPrimary} onClick={emailLogin} disabled={loading}>
               {loading ? "Logging in..." : "Sign In"}
@@ -355,8 +389,27 @@ export default function LoginPage() {
             </div>
             <div>
               <Label>Password</Label>
-              <input style={inputStyle} type="password" placeholder="Min 8 characters" value={password} onChange={e => setPassword(e.target.value)}
-                onFocus={e => (e.target.style.borderColor = "#00D4FF")} onBlur={e => (e.target.style.borderColor = "rgba(0,212,255,0.3)")} />
+              <div style={{ position: "relative" }}>
+                <input style={{ ...inputStyle, paddingRight: "44px" }} type={showPassword ? "text" : "password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)}
+                  onFocus={e => (e.target.style.borderColor = "#00D4FF")} onBlur={e => (e.target.style.borderColor = "rgba(0,212,255,0.3)")} />
+                <button onClick={() => setShowPassword(!showPassword)} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B7280", cursor: "pointer", fontSize: "12px", fontWeight: "600" }}>
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+              {/* Password strength bar */}
+              {password && (() => {
+                const s = getPasswordStrength(password);
+                return (
+                  <div style={{ marginTop: "8px" }}>
+                    <div style={{ height: "4px", backgroundColor: "rgba(255,255,255,0.1)", borderRadius: "4px", overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: s.width, backgroundColor: s.color, transition: "width 0.3s, background-color 0.3s", borderRadius: "4px" }} />
+                    </div>
+                    <div style={{ fontSize: "11px", color: s.color, marginTop: "4px" }}>Strength: {s.label}</div>
+                    <div style={{ fontSize: "11px", color: "#6B7280", marginTop: "2px" }}>Must be 8-10 chars with uppercase, lowercase & number</div>
+                  </div>
+                );
+              })()}
+              <p style={{ color: "#6B7280", fontSize: "11px", marginTop: "6px" }}>Never share your password</p>
             </div>
             <button style={btnPrimary} onClick={emailRegister} disabled={loading}>
               {loading ? "Creating..." : "Create Account"}

@@ -5,12 +5,40 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/database');
 const authController = require('../controllers/authController');
 
+// In-memory login attempt tracker (resets on server restart)
+const loginAttempts = {};
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
+
+function checkAttempts(key) {
+  const now = Date.now();
+  if (!loginAttempts[key]) loginAttempts[key] = { count: 0, firstAttempt: now };
+  const entry = loginAttempts[key];
+  // Reset if lockout period passed
+  if (now - entry.firstAttempt > LOCKOUT_MS) {
+    loginAttempts[key] = { count: 0, firstAttempt: now };
+  }
+  return loginAttempts[key];
+}
+
+// Password strength validator: 8-10 chars, uppercase, lowercase, number
+function validatePassword(password) {
+  if (!password || password.length < 8 || password.length > 10) return false;
+  if (!/[A-Z]/.test(password)) return false;
+  if (!/[a-z]/.test(password)) return false;
+  if (!/[0-9]/.test(password)) return false;
+  return true;
+}
+
 // Register
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
     if (!name || !email || !password)
       return res.status(400).json({ error: 'All fields are required' });
+
+    if (!validatePassword(password))
+      return res.status(400).json({ error: 'Password must be 8-10 characters with uppercase, lowercase, and a number' });
 
     const [existing] = await db.execute('SELECT id FROM users WHERE email = ?', [email]);
     if (existing.length > 0)
@@ -48,14 +76,31 @@ router.post('/login', async (req, res) => {
     if (!email || !password)
       return res.status(400).json({ error: 'Email and password are required' });
 
+    // Check login attempts
+    const attempts = checkAttempts(email);
+    if (attempts.count >= MAX_ATTEMPTS)
+      return res.status(429).json({ error: 'Too many attempts, try later' });
+
     const [rows] = await db.execute('SELECT * FROM users WHERE email = ?', [email]);
     const user = rows[0];
-    if (!user)
+    if (!user) {
+      loginAttempts[email].count++;
       return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
     const isValid = await bcrypt.compare(password, user.password);
-    if (!isValid)
-      return res.status(401).json({ error: 'Invalid credentials' });
+    if (!isValid) {
+      loginAttempts[email].count++;
+      const remaining = MAX_ATTEMPTS - loginAttempts[email].count;
+      return res.status(401).json({
+        error: remaining > 0
+          ? `Invalid credentials. ${remaining} attempt(s) remaining`
+          : 'Too many attempts, try later'
+      });
+    }
+
+    // Reset attempts on success
+    delete loginAttempts[email];
 
     const token = jwt.sign(
       { userId: user.id, email: user.email },

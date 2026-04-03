@@ -30,6 +30,11 @@ const DashboardPage = () => {
 
   const secSendOtp = async () => {
     if (!secMobile) return setSecError("Mobile number required");
+    // Mobile number validation
+    const mobileRegex = /^\+?[0-9]{7,15}$/;
+    if (!mobileRegex.test(secMobile.replace(/\s/g, ""))) {
+      return setSecError("Invalid mobile number. Use format: +91XXXXXXXXXX");
+    }
     setSecLoading(true); setSecError("");
     try {
       const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
@@ -38,6 +43,10 @@ const DashboardPage = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed");
+      if (data.dev_otp) {
+        setSecOtp(data.dev_otp);
+        setSecSuccess(`Dev mode: OTP is ${data.dev_otp}`);
+      }
       setSecStep("otp-verify");
     } catch (e: any) { setSecError(e.message); }
     finally { setSecLoading(false); }
@@ -128,16 +137,9 @@ const DashboardPage = () => {
       }
       const tokenList = tokensData?.tokens || tokensData?.data || [];
       setTokens(tokenList);
-      const total =
-        tokenList.slice(0, 4).reduce((sum: number, token: any) => {
-          return sum + (parseFloat(token.price_usd) || 0) * Math.random() * 10;
-        }, 0) || 0;
+      const total = 0;
       setTotalBalance(total);
-      setTransactions([
-        { id: 1, type: "receive", amount: 0.5, token: "ETH", date: "2 hours ago", status: "confirmed" },
-        { id: 2, type: "send", amount: 1.2, token: "BTC", date: "5 hours ago", status: "confirmed" },
-        { id: 3, type: "swap", amount: 100, token: "USDT", date: "1 day ago", status: "confirmed" },
-      ]);
+      setTransactions([]);
     } catch (error) {
       console.error("Failed to load dashboard:", error);
     } finally {
@@ -252,9 +254,9 @@ const DashboardPage = () => {
                     <h2 style={{ fontSize: "20px", fontWeight: "bold", marginBottom: "16px", color: "#FFFFFF" }}>Your Assets</h2>
                     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                       {tokens.slice(0, 5).map((token) => {
-                        const holdings = Math.random() * 10;
-                        const value = holdings * parseFloat(token.price_usd);
-                        const change = (Math.random() * 20 - 10).toFixed(2);
+                        const holdings = 0;
+                        const value = 0;
+                        const change = "0.00";
                         return (
                           <div
                             key={token.id}
@@ -324,7 +326,11 @@ const DashboardPage = () => {
                   >
                     <h2 style={{ fontSize: "20px", fontWeight: "bold", marginBottom: "16px", color: "#FFFFFF" }}>Recent Activity</h2>
                     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                      {transactions.map((tx) => (
+                      {transactions.length === 0 ? (
+                        <div style={{ textAlign: "center", padding: "32px", color: "#6B7280", fontSize: "14px" }}>
+                          No transactions yet
+                        </div>
+                      ) : transactions.map((tx) => (
                         <div
                           key={tx.id}
                           style={{
@@ -596,7 +602,7 @@ const DashboardPage = () => {
                 <p style={{ color: "#C9D1D9", fontSize: "14px", margin: 0 }}>Enter your mobile number to receive OTP</p>
                 <input
                   style={{ width: "100%", padding: "12px 16px", borderRadius: "10px", border: "1px solid rgba(0,212,255,0.3)", backgroundColor: "rgba(255,255,255,0.05)", color: "#FFFFFF", fontSize: "15px", outline: "none", boxSizing: "border-box" }}
-                  type="tel" placeholder="+91 9876543210" value={secMobile}
+                  type="tel" placeholder="Enter your valid mobile number" value={secMobile}
                   onChange={e => setSecMobile(e.target.value)}
                 />
                 <button onClick={secSendOtp} disabled={secLoading}

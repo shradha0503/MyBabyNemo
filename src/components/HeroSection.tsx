@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen flex items-center pt-4 overflow-hidden">
+    <section className="relative min-h-screen flex items-start pt-4 overflow-hidden">
       {/* Background effects */}
       <div className="absolute inset-0 gradient-bg opacity-50" />
       <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-neon-purple/10 blur-[120px]" />
@@ -25,7 +25,7 @@ const HeroSection = () => {
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              Swap Crypto Instantly{" "}
+              Swap Crypto{" "}
               <span className="gradient-text">Smarter Trading Starts Here</span>
             </h1>
 
